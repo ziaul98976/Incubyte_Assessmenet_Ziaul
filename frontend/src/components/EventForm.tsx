@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { CATEGORIES, type EventInput, type EventItem } from "../types";
-import { Alert, control, Field, primary } from "./ui";
+import { Alert, control, Field, primary, Spinner } from "./ui";
 
 /** `datetime-local` inputs want local time without a zone. */
 function toLocalInput(iso: string) {
@@ -41,13 +41,13 @@ export function EventForm({ event, onSubmit }: Props) {
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
+    <form onSubmit={submit} className="grid gap-3.5 sm:grid-cols-2">
       {error && <div className="sm:col-span-2"><Alert>{error}</Alert></div>}
       <Field label="Event code" name="code" required defaultValue={event?.code} />
       <Field label="Event name" name="name" required defaultValue={event?.name} />
       <Field label="Venue" name="venue" required defaultValue={event?.venue} />
-      <label className="block text-sm font-medium">
-        <span className="mb-1.5 block">Category</span>
+      <label className="block text-sm font-medium text-ink/85">
+        <span className="mb-1.5 block text-xs font-semibold tracking-wide text-ink/70 uppercase">Category</span>
         <select name="category" className={`${control} capitalize`} defaultValue={event?.category ?? CATEGORIES[0]}>
           {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
@@ -55,7 +55,10 @@ export function EventForm({ event, onSubmit }: Props) {
       <Field label="Date and time" name="startsAt" type="datetime-local" required defaultValue={event && toLocalInput(event.startsAt)} />
       <Field label="Ticket price" name="price" type="number" min={0} step="0.01" required defaultValue={event?.price} />
       {!event && <Field label="Seats available" name="seatsAvailable" type="number" min={0} step={1} required />}
-      <button className={`${primary} mt-2 sm:col-span-2`} disabled={busy}>Save event</button>
+      <button className={`${primary} mt-2 sm:col-span-2`} disabled={busy}>
+        {busy && <Spinner />}
+        <span>Save event</span>
+      </button>
     </form>
   );
 }

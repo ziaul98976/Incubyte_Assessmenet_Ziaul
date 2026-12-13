@@ -39,30 +39,65 @@ export function AdminPage() {
     }
   }
 
+  const totalSeats = data?.events.reduce((sum, item) => sum + item.seatsAvailable, 0) ?? 0;
+
   return (
     <>
-      <PageTitle title="Manage events">Add, edit and remove events, or release more seats.</PageTitle>
-      <div className="mb-6 flex justify-end">
-        <button className={primary} onClick={() => open({ kind: "create" })}>Add event</button>
-      </div>
+      <PageTitle
+        title="Manage events"
+        eyebrow="Admin console"
+        action={<button className={primary} onClick={() => open({ kind: "create" })}>Add event</button>}
+      >
+        Add, edit and remove events, or release more seats.
+      </PageTitle>
+
+      {data && data.events.length > 0 && (
+        <div className="mb-6 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-2xl border border-ink/8 bg-white/80 px-5 py-4 shadow-sm">
+            <p className="text-xs font-bold tracking-wider text-ink/50 uppercase">Upcoming events</p>
+            <p className="mt-1 font-display text-2xl font-extrabold text-ink">{data.events.length}</p>
+          </div>
+          <div className="rounded-2xl border border-ink/8 bg-white/80 px-5 py-4 shadow-sm">
+            <p className="text-xs font-bold tracking-wider text-ink/50 uppercase">Total seats available</p>
+            <p className="mt-1 font-display text-2xl font-extrabold text-ink">{totalSeats.toLocaleString()}</p>
+          </div>
+        </div>
+      )}
+
       <div className="mb-4 space-y-3 empty:hidden">
         {message && <Alert tone={message.tone}>{message.text}</Alert>}
         {error && <Alert>{error}</Alert>}
       </div>
       {data?.events.length === 0 && <Empty>No upcoming events. Add the first one.</Empty>}
 
-      <ul className="divide-y divide-ink/10 overflow-hidden rounded-3xl bg-white empty:hidden">
-        {data?.events.map((event) => (
-          <li key={event.id} className="flex flex-wrap items-center gap-x-6 gap-y-3 p-5">
+      <ul className="divide-y divide-ink/8 overflow-hidden rounded-3xl border border-ink/10 bg-white shadow-[0_12px_36px_-20px_rgb(29_24_54/0.25)] empty:hidden">
+        {data?.events.map((event, index) => (
+          <li
+            key={event.id}
+            style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
+            className="animate-card flex flex-wrap items-center gap-x-6 gap-y-3 p-5 transition-colors duration-150 hover:bg-paper/45"
+          >
             <div className="min-w-60 flex-1">
-              <h2 className="font-display text-lg font-extrabold">{event.name}</h2>
-              <p className="text-sm text-ink/60">{event.code} · {event.venue} · {formatDateTime(event.startsAt)}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-display text-lg font-extrabold text-ink">{event.name}</h2>
+                <span className="rounded-full bg-ink/6 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-ink/70">
+                  {event.category}
+                </span>
+              </div>
+              <p className="mt-0.5 text-sm text-ink/60">{event.code} · {event.venue} · {formatDateTime(event.startsAt)}</p>
             </div>
-            <p className="text-sm font-semibold">{formatPrice(event.price)} · {plural(event.seatsAvailable, "seat")}</p>
-            <div className="flex gap-2">
+            <p className="rounded-full bg-paper px-3.5 py-1.5 text-sm font-semibold text-ink">
+              {formatPrice(event.price)} · {plural(event.seatsAvailable, "seat")}
+            </p>
+            <div className="flex flex-wrap gap-2">
               <button className={secondary} onClick={() => open({ kind: "edit", event })}>Edit</button>
               <button className={secondary} onClick={() => open({ kind: "seats", event })}>Add seats</button>
-              <button className={`${secondary} text-red-700`} onClick={() => remove(event)}>Delete</button>
+              <button
+                className={`${secondary} border-red-200 text-red-700 hover:border-red-400 hover:bg-red-50`}
+                onClick={() => remove(event)}
+              >
+                Delete
+              </button>
             </div>
           </li>
         ))}
