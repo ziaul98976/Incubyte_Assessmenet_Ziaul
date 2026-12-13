@@ -40,4 +40,30 @@ export class BookingService {
       })
       .immediate(); // take the write lock before reading the seat count
   }
+
+  listForUser(userId: number): Booking[] {
+    return this.bookings.findByUser(userId);
+  }
+
+  cancel(userId: number, bookingId: number): Booking {
+    return this.db
+      .transaction(() => {
+        const booking = this.bookings.findById(bookingId);
+        if (!booking) throw new AppError(404, "BOOKING_NOT_FOUND", "Booking not found");
+        if (booking.userId !== userId) {
+          throw new AppError(403, "FORBIDDEN", "You can only cancel your own bookings");
+        }
+        if (booking.status === "cancelled") {
+          throw new AppError(409, "ALREADY_CANCELLED", "This booking is already cancelled");
+        }
+        if (booking.event.startsAt <= this.now().toISOString()) {
+          throw new AppError(409, "EVENT_STARTED", "Bookings cannot be cancelled once the event has started");
+        }
+
+        this.bookings.markCancelled(bookingId);
+        this.seats.adjustSeats(booking.event.id, booking.tickets);
+        return { ...booking, status: "cancelled" as const };
+      })
+      .immediate();
+  }
 }

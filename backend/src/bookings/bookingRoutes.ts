@@ -20,3 +20,18 @@ export function eventBookingRoutes(bookings: BookingService): Router {
 
   return router;
 }
+
+export function bookingRoutes(bookings: BookingService): Router {
+  const router = Router();
+
+  router.get("/me", (req, res) => {
+    res.json({ bookings: bookings.listForUser(req.user!.id) });
+  });
+
+  router.post("/:id/cancel", (req, res) => {
+    const bookingId = parseId(req.params.id, "Booking");
+    res.json({ booking: bookings.cancel(req.user!.id, bookingId) });
+  });
+
+  return router;
+}

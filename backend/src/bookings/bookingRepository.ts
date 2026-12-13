@@ -40,4 +40,17 @@ export class BookingRepository {
       .run({ ...booking, status });
     return Number(lastInsertRowid);
   }
+
+  findByUser(userId: number): Booking[] {
+    const rows = this.db.prepare(`${SELECT} WHERE b.user_id = ? ORDER BY b.booked_at DESC, b.id DESC`).all(userId);
+    return (rows as Row[]).map(toBooking);
+  }
+
+  markCancelled(id: number): void {
+    this.db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?").run(id);
+  }
+
+  hasConfirmedForEvent(eventId: number): boolean {
+    return !!this.db.prepare("SELECT 1 FROM bookings WHERE event_id = ? AND status = 'confirmed'").get(eventId);
+  }
 }

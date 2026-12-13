@@ -2,9 +2,15 @@ import { AppError } from "../errors/AppError";
 import type { Event, EventDetails, SearchFilters } from "./event";
 import type { EventRepository } from "./eventRepository";
 
+/** The one thing event management needs to know about bookings. */
+export interface ActiveBookingLookup {
+  hasConfirmedForEvent(eventId: number): boolean;
+}
+
 export class EventService {
   constructor(
     private readonly events: EventRepository,
+    private readonly bookings: ActiveBookingLookup,
     private readonly now: () => Date,
   ) {}
 
@@ -31,8 +37,12 @@ export class EventService {
   }
 
   delete(id: number): void {
-    this.get(id);
-    this.events.softDelete(id, this.now().toISOString());
+    const event = this.get(id);
+    const now = this.now().toISOString();
+    if (event.startsAt > now && this.bookings.hasConfirmedForEvent(id)) {
+      throw new AppError(409, "EVENT_HAS_BOOKINGS", "This event has active bookings and cannot be deleted");
+    }
+    this.events.softDelete(id, now);
   }
 
   private assertCodeIsFree(code: string, ownerId?: number): void {
