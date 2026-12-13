@@ -2,9 +2,13 @@ import cors from "cors";
 import express from "express";
 import { authRoutes } from "./auth/authRoutes";
 import { AuthService } from "./auth/authService";
+import { requireAuth } from "./auth/middleware";
 import { TokenService } from "./auth/tokenService";
 import { UserRepository } from "./auth/userRepository";
 import type { Db } from "./db/database";
+import { EventRepository } from "./events/eventRepository";
+import { eventRoutes } from "./events/eventRoutes";
+import { EventService } from "./events/eventService";
 import { errorHandler } from "./http/errorHandler";
 
 export interface AppDependencies {
@@ -15,14 +19,17 @@ export interface AppDependencies {
 }
 
 /** Composition root: wires repositories, services and routes together. */
-export function createApp({ db, jwtSecret }: AppDependencies) {
+export function createApp({ db, jwtSecret, now = () => new Date() }: AppDependencies) {
   const tokens = new TokenService(jwtSecret);
   const auth = new AuthService(new UserRepository(db), tokens);
+
+  const events = new EventService(new EventRepository(db), now);
 
   const app = express();
   app.use(cors());
   app.use(express.json());
   app.use("/api/auth", authRoutes(auth));
+  app.use("/api/events", requireAuth(tokens), eventRoutes(events));
   app.use(errorHandler);
   return app;
 }
