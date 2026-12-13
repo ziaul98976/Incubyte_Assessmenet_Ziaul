@@ -16,6 +16,9 @@ export interface Event extends EventDetails {
   id: number;
 }
 
+/** An event has started from its scheduled instant onwards. */
+export const hasStarted = (event: Pick<EventDetails, "startsAt">, now: Date) => event.startsAt <= now.toISOString();
+
 export interface SearchFilters {
   name?: string;
   venue?: string;

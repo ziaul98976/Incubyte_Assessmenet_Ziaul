@@ -1,5 +1,6 @@
 import type { Db } from "../db/database";
 import { AppError } from "../errors/AppError";
+import { hasStarted } from "../events/event";
 import type { EventRepository } from "../events/eventRepository";
 import type { EventService } from "../events/eventService";
 import type { Booking } from "./booking";
@@ -19,9 +20,9 @@ export class BookingService {
     return this.db
       .transaction(() => {
         const event = this.events.get(eventId);
-        const now = this.now().toISOString();
+        const now = this.now();
 
-        if (event.startsAt <= now) {
+        if (hasStarted(event, now)) {
           throw new AppError(409, "EVENT_STARTED", "This event has already started and cannot be booked");
         }
         if (tickets > event.seatsAvailable) {
@@ -34,7 +35,7 @@ export class BookingService {
           eventId,
           tickets,
           totalPriceCents: Math.round(event.price * 100) * tickets,
-          bookedAt: now,
+          bookedAt: now.toISOString(),
         });
         return this.bookings.findById(id)!;
       })
@@ -56,7 +57,7 @@ export class BookingService {
         if (booking.status === "cancelled") {
           throw new AppError(409, "ALREADY_CANCELLED", "This booking is already cancelled");
         }
-        if (booking.event.startsAt <= this.now().toISOString()) {
+        if (hasStarted(booking.event, this.now())) {
           throw new AppError(409, "EVENT_STARTED", "Bookings cannot be cancelled once the event has started");
         }
 
