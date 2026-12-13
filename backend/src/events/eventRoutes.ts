@@ -2,7 +2,7 @@ import { Router } from "express";
 import { requireAdmin } from "../auth/middleware";
 import { parseId } from "../http/params";
 import { parse } from "../http/validate";
-import { createEventSchema, updateEventSchema } from "./eventSchemas";
+import { createEventSchema, searchSchema, updateEventSchema } from "./eventSchemas";
 import type { EventService } from "./eventService";
 
 export function eventRoutes(events: EventService): Router {
@@ -10,6 +10,10 @@ export function eventRoutes(events: EventService): Router {
 
   router.get("/", (_req, res) => {
     res.json({ events: events.listUpcoming() });
+  });
+
+  router.get("/search", (req, res) => {
+    res.json({ events: events.listUpcoming(parse(searchSchema, req.query)) });
   });
 
   router.post("/", requireAdmin, (req, res) => {

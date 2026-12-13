@@ -1,5 +1,5 @@
 import { AppError } from "../errors/AppError";
-import type { Event, EventDetails } from "./event";
+import type { Event, EventDetails, SearchFilters } from "./event";
 import type { EventRepository } from "./eventRepository";
 
 export class EventService {
@@ -14,8 +14,8 @@ export class EventService {
     return event;
   }
 
-  listUpcoming(): Event[] {
-    return this.events.findUpcoming(this.now().toISOString());
+  listUpcoming(filters: SearchFilters = {}): Event[] {
+    return this.events.findUpcoming(this.now().toISOString(), filters);
   }
 
   create(details: EventDetails): Event {

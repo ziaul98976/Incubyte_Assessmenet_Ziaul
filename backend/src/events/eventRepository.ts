@@ -1,9 +1,14 @@
 import type { Db } from "../db/database";
-import type { Event, EventDetails } from "./event";
+import type { Event, EventDetails, SearchFilters } from "./event";
 
 // Money is stored as integer paise to avoid floating-point drift.
 const COLUMNS = `id, code, name, venue, category, starts_at AS startsAt,
   price_cents / 100.0 AS price, seats_available AS seatsAvailable`;
+
+const toCents = (amount: number | undefined) => (amount === undefined ? undefined : Math.round(amount * 100));
+
+/** Builds a "contains" LIKE pattern, treating the user's % and _ literally. */
+const contains = (term: string) => `%${term.replace(/[\\%_]/g, "\\$&")}%`;
 
 const toRow = (e: EventDetails) => ({ ...e, priceCents: Math.round(e.price * 100) });
 
@@ -22,10 +27,27 @@ export class EventRepository {
       | undefined;
   }
 
-  findUpcoming(now: string): Event[] {
+  /** Events starting after `now` that match every supplied filter. */
+  findUpcoming(now: string, filters: SearchFilters = {}): Event[] {
+    const clauses = ["deleted_at IS NULL", "starts_at > @now"];
+    const params: Record<string, string | number> = { now };
+    const where = (clause: string, key: string, value: string | number | undefined) => {
+      if (value === undefined || value === "") return;
+      clauses.push(clause);
+      params[key] = value;
+    };
+
+    where("name LIKE @name ESCAPE '\\'", "name", filters.name && contains(filters.name));
+    where("venue LIKE @venue ESCAPE '\\'", "venue", filters.venue && contains(filters.venue));
+    where("category = @category", "category", filters.category);
+    where("starts_at >= @from", "from", filters.from);
+    where("starts_at <= @to", "to", filters.to);
+    where("price_cents >= @minCents", "minCents", toCents(filters.minPrice));
+    where("price_cents <= @maxCents", "maxCents", toCents(filters.maxPrice));
+
     return this.db
-      .prepare(`SELECT ${COLUMNS} FROM events WHERE deleted_at IS NULL AND starts_at > ? ORDER BY starts_at, id`)
-      .all(now) as Event[];
+      .prepare(`SELECT ${COLUMNS} FROM events WHERE ${clauses.join(" AND ")} ORDER BY starts_at, id`)
+      .all(params) as Event[];
   }
 
   create(details: EventDetails): Event {

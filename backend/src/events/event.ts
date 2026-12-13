@@ -15,3 +15,13 @@ export interface EventDetails {
 export interface Event extends EventDetails {
   id: number;
 }
+
+export interface SearchFilters {
+  name?: string;
+  venue?: string;
+  category?: Category;
+  from?: string;
+  to?: string;
+  minPrice?: number;
+  maxPrice?: number;
+}
