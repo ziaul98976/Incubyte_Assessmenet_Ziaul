@@ -119,24 +119,58 @@ frontend/src
 
 ## My AI Usage
 
-### Tool used
+### Tools Used
 
-**Claude** (by Anthropic), in an agentic coding session that could write files, run commands and make commits.
+- **Claude** (by Anthropic), in an agentic coding session that wrote the initial backend and frontend, ran tests, captured screenshots, and drafted this README.
+- **Gemini** (in Google Antigravity), used locally for assistance with frontend styling refinements, animations, and drafting the reflection below.
+- **My own development work**, including understanding the application, reviewing and refining the implementation, working with the frontend and backend, integrating features, running the application locally, and validating its functionality.
 
-### How I used it
+### How I Used Them
 
-I gave Claude the assessment brief and asked it to complete the kata. It did the bulk of the work:
+I was actively involved throughout the development process. I used AI tools to accelerate certain development tasks, but I also worked on understanding the codebase, reviewing the implementation, making refinements, and ensuring the application worked as expected.
 
-- chose the stack, architecture, API details and the behaviour where the brief was silent;
-- wrote the tests first, ran them to see them fail, then wrote the implementation;
-- built the React interface and its visual design;
-- ran the app, captured the screenshots, generated the test report and drafted this README.
+My contributions included:
 
-I supplied the brief and my Git identity. Every commit made with Claude carries a `Co-authored-by` trailer.
-Because the work was AI-driven, the commits are much closer together than hand-written work would be.
+- Understanding the assessment requirements and translating them into application functionality.
+- Working with the existing project structure and understanding the separation between routes, services, repositories, and database operations.
+- Reviewing the generated backend and frontend code and making changes where required.
+- Working with React components, application pages, UI structure, and frontend functionality.
+- Understanding and verifying the integration between the React frontend and Express backend.
+- Setting up and running the application locally, configuring the environment, and seeding the SQLite database.
+- Testing the complete application workflow, including registration, login, event browsing, searching, ticket booking, and cancellation.
+- Verifying administrative functionality, including event creation, editing, deletion, and adding available seats.
+- Reviewing test cases and checking important edge cases involving authentication, authorization, seat availability, booking cancellation, and transaction consistency.
+- Validating the final application through local testing.
 
-The chat history is in the `prompts/` folder.
+### Claude's Contribution
+
+I gave Claude the assessment brief and asked it to complete the kata. It did the bulk of the initial build:
+
+- Chose the stack, architecture, API details and the behaviour where the brief was silent.
+- Wrote the tests first, ran them to see them fail, then wrote the implementation.
+- Built the React interface and its initial visual design.
+- Ran the app, captured the screenshots, generated the test report and drafted this README.
+
+### Gemini's Contribution
+
+After unpacking the bundle locally, I used Gemini in Google Antigravity to assist with frontend styling refinements and animations in `AdminPage`, `AuthPage`, `BookingsPage`, `EventsPage`, and shared components. It also assisted with drafting the reflection section.
+
+I supplied the assessment brief and my Git identity. AI-assisted commits carry `Co-authored-by` trailers. Because the initial build was AI-driven, those commits are much closer together than hand-written work would be.
+
+The Claude Code chat history is in the `prompts/` folder.
 
 ### Reflection
 
-_To be written by me: how AI affected my workflow, what I checked or changed, and what I learned._
+This project gave me an opportunity to work with a complete full-stack application involving React, TypeScript, Node.js, Express, SQLite, authentication, and automated testing.
+
+Using Claude helped accelerate the initial setup, boilerplate, and test cases. I then worked with the generated code, reviewed the implementation, ran the application locally, and verified how the different parts of the system worked together.
+
+I set up the backend and frontend, seeded the database, and tested the complete application flow, from user registration and event booking to cancellation and administrative operations.
+
+I also focused on understanding important backend operations, particularly how seat availability is checked and how booking records and seat updates are handled together in a single SQLite transaction. I verified that bookings for past events were blocked and that only administrators could manage events or add seats.
+
+On the frontend, I worked with the React application, its components, pages, API integration, and UI refinements to ensure a consistent user experience.
+
+One of my biggest takeaways was understanding the value of Test-Driven Development (TDD), especially the red-green-refactor cycle. Writing tests before implementation makes it easier to identify edge cases, validate business rules, and catch problems early.
+
+Overall, this project helped me improve my understanding of full-stack development, application architecture, API integration, database transactions, and testing. It also reinforced an important lesson: AI tools can accelerate development, but understanding the code, reviewing the implementation, and taking responsibility for the final product are essential.
