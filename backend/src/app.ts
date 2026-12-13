@@ -1,3 +1,6 @@
+import { BookingRepository } from "./bookings/bookingRepository";
+import { eventBookingRoutes } from "./bookings/bookingRoutes";
+import { BookingService } from "./bookings/bookingService";
 import cors from "cors";
 import express from "express";
 import { authRoutes } from "./auth/authRoutes";
@@ -23,13 +26,15 @@ export function createApp({ db, jwtSecret, now = () => new Date() }: AppDependen
   const tokens = new TokenService(jwtSecret);
   const auth = new AuthService(new UserRepository(db), tokens);
 
-  const events = new EventService(new EventRepository(db), now);
+  const eventRepository = new EventRepository(db);
+  const events = new EventService(eventRepository, now);
+  const bookings = new BookingService(db, events, eventRepository, new BookingRepository(db), now);
 
   const app = express();
   app.use(cors());
   app.use(express.json());
   app.use("/api/auth", authRoutes(auth));
-  app.use("/api/events", requireAuth(tokens), eventRoutes(events));
+  app.use("/api/events", requireAuth(tokens), eventRoutes(events), eventBookingRoutes(bookings));
   app.use(errorHandler);
   return app;
 }

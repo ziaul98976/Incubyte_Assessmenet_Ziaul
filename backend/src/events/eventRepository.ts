@@ -70,6 +70,11 @@ export class EventRepository {
       .run(toRow(event));
   }
 
+  /** Relative change, so it composes safely with other writers. */
+  adjustSeats(id: number, delta: number): void {
+    this.db.prepare("UPDATE events SET seats_available = seats_available + ? WHERE id = ?").run(delta, id);
+  }
+
   /** Soft delete, so historic booking records keep pointing at a real event. */
   softDelete(id: number, deletedAt: string): void {
     this.db.prepare("UPDATE events SET deleted_at = ? WHERE id = ?").run(deletedAt, id);
