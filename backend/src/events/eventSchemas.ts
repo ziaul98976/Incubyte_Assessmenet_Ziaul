@@ -23,6 +23,10 @@ export const createEventSchema = z.object({
   seatsAvailable: z.int("must be a whole number").nonnegative("cannot be negative"),
 });
 
+export const addSeatsSchema = z.object({
+  seats: z.int("must be a whole number").min(1, "must be at least 1").max(1_000_000),
+});
+
 export const updateEventSchema = createEventSchema
   .partial()
   .refine((changes) => Object.keys(changes).length > 0, "Provide at least one field to update");

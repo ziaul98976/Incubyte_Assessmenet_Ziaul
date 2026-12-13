@@ -36,6 +36,12 @@ export class EventService {
     return updated;
   }
 
+  addSeats(id: number, seats: number): Event {
+    this.get(id);
+    this.events.adjustSeats(id, seats);
+    return this.get(id);
+  }
+
   delete(id: number): void {
     const event = this.get(id);
     const now = this.now().toISOString();
